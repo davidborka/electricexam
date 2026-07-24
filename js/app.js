@@ -583,14 +583,24 @@
     toast('Tábla visszaállítva.');
   };
 
+  /* A megoldas nem csak bekot, hanem uzemkesz allapotba is teszi a tablat:
+     uzem mod, feszultseg, motorvedo behuzva - kulonben a diak azt latja,
+     hogy "bekototte" es megsem tortenik semmi. */
   $('bSolve').onclick = function () {
     if (S.board.wires.length && !confirm('A megoldás felülírja a mostani bekötésedet. Folytatod?')) return;
     S.board.wires = S.task.solution.map(function (s) {
       return { id: 'w' + S.wid++, a: s[0], b: s[1], color: s[2], m: null };
     });
+    S.board.parts.forEach(function (p) {
+      if (p.type === 'feed') p.st.on = true;
+      if (p.type === 'mprot') p.st.on = true;
+      if (p.st && p.st.tripped) p.st.tripped = false;
+    });
     save();
-    paint();
-    toast('Referenciamegoldás bekötve - kapcsold be a feszültséget és próbáld ki.');
+    setMode('run');
+    toast(S.board.parts.some(function (p) { return p.type === 'motor'; })
+      ? 'Kész, üzem alatt. Tartsd nyomva az indító nyomógombot - a motor elindul.'
+      : 'Kész, üzem alatt. Nyomd meg a nyomógombot vagy kapcsold a kapcsolót.');
   };
 
   $('bCheck').onclick = function () {
