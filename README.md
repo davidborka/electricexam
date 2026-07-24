@@ -17,7 +17,10 @@ Négy feladat van benne, az eredeti vizsgarajzok alapján:
 
 ## Használat
 
-- **Szerelés** mód: koppints az egyik sorkapocsra, majd a másikra - kész a kábel.
+- **Szerelés** mód: húzd a kábelt az egyik sorkapocsról a másikra. Húzás közben
+  a legközelebbi kapocs mágnesesen magához rántja a véget - zöld gyűrű és a
+  kapocs neve jelzi, hova fog kötni. Elég a közelébe engedni. Aki inkább
+  koppintana: kapocs, majd a másik kapocs - az is működik.
   Kábelre koppintva előjön a törlés (×) és a rendező fogantyú.
   Az alkatrészek szabadon húzhatók.
 - **Üzem** mód: kapcsolók, nyomógombok, megszakítók működtethetők.
@@ -26,7 +29,8 @@ Négy feladat van benne, az eredeti vizsgarajzok alapján:
 - **Ellenőrzés**: elektromosan hasonlítja a bekötésedet a referenciamegoldáshoz -
   nem kábelenként, hanem csomópontonként, tehát a más útvonalon vezetett, de
   helyes bekötés is jó.
-- **Megoldás**: bekötögeti a referenciamegoldást. **Újra**: üres tábla.
+- **Megoldás**: bekötögeti a referenciamegoldást, üzem módba vált, feszültséget
+  ad és behúzza a motorvédőt - így azonnal ki lehet próbálni. **Újra**: üres tábla.
 - **Rajz**: az eredeti vizsgarajz.
 
 Billentyűk: `P` feszültség, `Delete` a kijelölt kábel, `3` lapos/3D nézet,

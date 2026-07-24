@@ -460,6 +460,28 @@ text { user-select: none; }
 .term.hot .tscrew { stroke: var(--live); filter: url(#fGlow); }
 .term.neutral .tscrew { stroke: var(--w-bl); }
 .term.armed .tscrew { stroke: #fff; stroke-width: 3; }
+.term.snap .tscrew { stroke: var(--ok); stroke-width: 4; filter: url(#fGlow); }
+
+/* mágneses tapadás húzás közben */
+.snapring {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 3;
+  stroke-dasharray: 5 6;
+  animation: snapspin 2.4s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes snapspin { to { transform: rotate(360deg); } }
+.snaplabelbg { fill: rgba(10, 14, 20, 0.92); stroke: var(--ok); stroke-width: 1.5; }
+.snaplabel {
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ok);
+  text-anchor: middle;
+}
+.cable.ghost.locked { stroke-dasharray: none; opacity: 1; }
 .term.short .tscrew { stroke: var(--fault); filter: url(#fGlow); }
 .hit { fill: transparent; cursor: crosshair; }
 .term:hover .tscrew { stroke-width: 3.2; }

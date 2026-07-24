@@ -21,6 +21,7 @@
     mode: 'wire',
     color: 'br',
     armed: null,
+    snap: null,
     selected: null,
     view: { x: 0, y: 0, z: 1 },
     tilt: { x: BASE_TILT.x, y: BASE_TILT.y },
@@ -151,6 +152,7 @@
         else if (EE.hasPhase(rails)) cls += ' hot';
         else if (rails.has('N')) cls += ' neutral';
         if (S.armed === key) cls += ' armed';
+        if (S.snap === key) cls += ' snap';
         var x = p.x + t.x, y = p.y + t.y;
         var lo = labelOffset(t.dir);
         th.push('<g class="' + cls + '" data-term="' + key + '">' +
@@ -174,6 +176,43 @@
   /* A sorkapocs erintofelulete a nagyitastol fuggetlenul kb. ujjnyi maradjon. */
   function hitR() {
     return Math.max(20, Math.round(22 / S.view.z));
+  }
+
+  /* Magneses tapadas: huzas kozben a legkozelebbi sorkapocs, ha eleg kozel van.
+     A sugar a nagyitassal skalazodik, hogy ujjal is konnyu legyen eltalalni. */
+  function nearestTerm(pt, exclude) {
+    var R = Math.max(52, 46 / S.view.z), best = null, bd = R * R;
+    S.board.parts.forEach(function (p) {
+      EE.termsOf(p).forEach(function (t) {
+        var key = p.id + '.' + t.id;
+        if (key === exclude) return;
+        var dx = p.x + t.x - pt.x, dy = p.y + t.y - pt.y, d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; best = key; }
+      });
+    });
+    return best;
+  }
+
+  function markSnap() {
+    Array.prototype.forEach.call(gTerms.children, function (g) {
+      g.classList.toggle('snap', g.dataset.term === S.snap);
+    });
+  }
+
+  function drawGhost(fromKey, pt) {
+    var a = termPos(fromKey);
+    if (!a) return;
+    var t = S.snap ? termPos(S.snap) : { x: pt.x, y: pt.y, dir: 'w' };
+    var s = '<path class="cable ghost c-' + S.color + (S.snap ? ' locked' : '') + '" d="' +
+      cableD(a, t, null, '') + '"/>';
+    if (S.snap) {
+      /* a tabla tetejen a cimke kilogna, ilyenkor a kapocs ala kerul */
+      var ly = t.y < 96 ? t.y + 34 : t.y - 62;
+      s += '<circle class="snapring" cx="' + t.x + '" cy="' + t.y + '" r="20"/>' +
+        '<rect class="snaplabelbg" x="' + (t.x - 62) + '" y="' + ly + '" width="124" height="30" rx="8"/>' +
+        '<text class="snaplabel" x="' + t.x + '" y="' + (ly + 20) + '">' + esc(termName(S.snap)) + '</text>';
+    }
+    gGhost.innerHTML = s;
   }
   function updateHitR() {
     var r = hitR();
@@ -388,7 +427,21 @@
       capture(e);
       return;
     }
-    if (tEl) { armTerm(tEl.dataset.term); return; }
+    if (tEl) {
+      var key = tEl.dataset.term;
+      /* Ha mar ki van jelolve egy masik kapocs, ez a koppintas osszekoti oket. */
+      if (S.armed && S.armed !== key) { armTerm(key); return; }
+      /* Kulonben huzas indul: elengedeskor a legkozelebbi kapocsra ragad. */
+      var t0 = termPos(key);
+      if (t0 && t0.t.role && ROLE_COLOR[t0.t.role]) setColor(ROLE_COLOR[t0.t.role]);
+      S.armed = key;
+      S.snap = null;
+      drag = { kind: 'wire', from: key, moved: false, sx: e.clientX, sy: e.clientY };
+      capture(e);
+      paint();
+      drawGhost(key, toWorld(e.clientX, e.clientY));
+      return;
+    }
     if (wEl) {
       S.selected = S.selected === wEl.dataset.wire ? null : wEl.dataset.wire;
       paintCables();
@@ -404,6 +457,8 @@
     }
     S.selected = null;
     S.armed = null;
+    S.snap = null;
+    gGhost.innerHTML = '';
     paint();
     startPan(e);
   });
@@ -427,11 +482,19 @@
       pinch = { d: d, cx: cx, cy: cy };
       return;
     }
+    if (drag && drag.kind === 'wire') {
+      if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6) drag.moved = true;
+      var wp = toWorld(e.clientX, e.clientY);
+      var sn = nearestTerm(wp, drag.from);
+      if (sn !== S.snap) { S.snap = sn; markSnap(); }
+      drawGhost(drag.from, wp);
+      return;
+    }
     if (S.armed) {
       var wg = toWorld(e.clientX, e.clientY);
-      var ap = termPos(S.armed);
-      gGhost.innerHTML = '<path class="cable ghost c-' + S.color + '" d="' +
-        cableD(ap, { x: wg.x, y: wg.y, dir: 'w' }, null, '') + '"/>';
+      var sn2 = nearestTerm(wg, S.armed);
+      if (sn2 !== S.snap) { S.snap = sn2; markSnap(); }
+      drawGhost(S.armed, wg);
     }
     if (!drag) return;
     if (drag.kind === 'pan') {
@@ -484,6 +547,18 @@
     if (drag.kind === 'hold') { drag.part.st.p = false; paint(); }
     if (drag.kind === 'part') { drag.el.classList.remove('dragging'); if (drag.moved) save(); }
     if (drag.kind === 'handle') save();
+    if (drag.kind === 'wire') {
+      var to = S.snap;
+      S.snap = null;
+      if (to) {
+        armTerm(to);           /* ide huzta - ossze is kotjuk */
+      } else if (drag.moved) {
+        S.armed = null;        /* a semmibe engedte el */
+        gGhost.innerHTML = '';
+        paint();
+      }
+      /* ha nem mozdult, a kapocs kijelolve marad: mehet a ket koppintasos mod */
+    }
     drag = null;
   }
   stage.addEventListener('pointerup', endPointer);
@@ -517,6 +592,7 @@
       save();
     }
     S.armed = null;
+    S.snap = null;
     gGhost.innerHTML = '';
     paint();
   }
@@ -541,6 +617,7 @@
     $('mWire').setAttribute('aria-pressed', String(m === 'wire'));
     $('mRun').setAttribute('aria-pressed', String(m === 'run'));
     S.armed = null;
+    S.snap = null;
     S.selected = null;
     gGhost.innerHTML = '';
     svg.style.cursor = m === 'run' ? 'pointer' : '';
@@ -550,7 +627,7 @@
 
   function setHint() {
     $('hint').textContent = S.mode === 'wire'
-      ? 'Kapocs → kapocs: kábel. Kábelre koppintva jön a törlés (×) és a rendező fogantyú. Shift+húzás: 3D forgatás.'
+      ? 'Húzd a kábelt az egyik kapocsról a másikra - odaugrik a legközelebbihez. Kábelre koppintva jön a törlés (×). Shift+húzás: 3D forgatás.'
       : 'Kapcsolókra, gombokra, megszakítókra koppintva működtetheted a táblát.';
   }
 
@@ -687,7 +764,7 @@
     if (e.key === 'Delete' || e.key === 'Backspace') {
       if (S.selected) { e.preventDefault(); removeWire(S.selected); }
     } else if (e.key === 'Escape') {
-      S.armed = null; S.selected = null; gGhost.innerHTML = ''; $('sheet').hidden = true; paint();
+      S.armed = null; S.snap = null; S.selected = null; gGhost.innerHTML = ''; $('sheet').hidden = true; paint();
     } else if (e.key === 'p' || e.key === 'P') {
       $('bPower').click();
     } else if (e.key === '3') {
