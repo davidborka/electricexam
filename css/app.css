@@ -440,6 +440,7 @@ text { user-select: none; }
   transform: rotate(-90deg);
   transform-origin: 80px 106px;
 }
+.dial.dial-held { stroke: var(--live); stroke-dasharray: none; opacity: 0.85; }
 .dialtxt {
   font-family: var(--mono);
   font-size: 15px;

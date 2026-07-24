@@ -381,7 +381,15 @@
     try { stage.setPointerCapture(e.pointerId); } catch (err) { /* nem baj */ }
   }
 
+  /* A panel, a zoom gombok es a buborek a tabla FOLOTT ulnek. Ha a tabla
+     elkapja rajtuk a mutatot (pointer capture), a gombok kattintasa sosem
+     sul el - ezert ezeket az esemenyeket erintetlenul tovabbengedjuk. */
+  function inOverlay(e) {
+    return !!(e.target && e.target.closest && e.target.closest('.sheet, .zoomers, .toast'));
+  }
+
   stage.addEventListener('pointerdown', function (e) {
+    if (inOverlay(e)) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size === 2) {
       var a = Array.from(pointers.values());
@@ -470,6 +478,7 @@
   }
 
   stage.addEventListener('pointermove', function (e) {
+    if (!drag && !S.armed && inOverlay(e)) return;
     if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pinch && pointers.size === 2) {
       var a = Array.from(pointers.values());
@@ -565,6 +574,7 @@
   stage.addEventListener('pointercancel', endPointer);
 
   stage.addEventListener('wheel', function (e) {
+    if (inOverlay(e)) return; /* a panel gorgesse magat, ne a tablat nagyitsa */
     e.preventDefault();
     zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12);
   }, { passive: false });
@@ -831,9 +841,12 @@
     rt = setTimeout(fit, 150);
   });
 
-  /* a lepcsohazi automata visszaszamlal - amig jar, ujrarajzolunk */
+  /* A lepcsohazi automata visszaszamlal - amig jar, ujrarajzolunk. A lejarat
+     utan meg egyszer rajzolni kell, kulonben a kep megfagy a vilagito lampan. */
+  var stairWasRunning = false;
   setInterval(function () {
     var running = S.board.parts.some(function (p) { return p.type === 'stair' && p.st.until > Date.now(); });
-    if (running) paint();
-  }, 250);
+    if (running || stairWasRunning) paint();
+    stairWasRunning = running;
+  }, 200);
 })();

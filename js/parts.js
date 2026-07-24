@@ -203,6 +203,10 @@
     draw: function (p, st, ctx) {
       var left = Math.max(0, st.until - ctx.now);
       var frac = left / STAIR_MS;
+      /* Ha a 3-as kapcson allandoan feszultseg van (pl. bekapcsolva hagyott
+         kapcsolo), az automata folyamatosan ujraindul - nem hiba, de jelezni
+         kell, kulonben ugy tunik, mintha nem jarna le. */
+      var held = hasPhase(ctx.rails('3'));
       var r = 26,
         c = 2 * Math.PI * r;
       return (
@@ -211,11 +215,12 @@
         '<text class="ptitle" x="14" y="28">' + (p.label || 'LA-1') + '</text>' +
         '<text class="pmeta" x="14" y="46">lépcsőházi automata</text>' +
         '<circle class="dialbg" cx="80" cy="106" r="' + r + '"/>' +
-        (left > 0
+        (left > 0 && !held
           ? '<circle class="dial" cx="80" cy="106" r="' + r + '" stroke-dasharray="' + c + '" stroke-dashoffset="' + c * (1 - frac) + '"/>'
           : '') +
-        '<text class="dialtxt" x="80" y="113">' + (left > 0 ? Math.ceil(left / 1000) + 's' : '7s') + '</text>' +
-        label(160, 160, left > 0 ? 'jár' : '')
+        (held ? '<circle class="dial dial-held" cx="80" cy="106" r="' + r + '"/>' : '') +
+        '<text class="dialtxt" x="80" y="113">' + (held ? '∞' : left > 0 ? Math.ceil(left / 1000) + 's' : '7s') + '</text>' +
+        label(160, 160, held ? 'tartós fény - a 3-as kapcson feszültség van' : left > 0 ? 'jár' : '')
       );
     }
   };
