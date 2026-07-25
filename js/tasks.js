@@ -159,6 +159,19 @@
     id: 'C',
     title: 'Motorindítás frekvenciaváltóval',
     subtitle: 'Öntartás · két leállító és két indító nyomógomb',
+    brief:
+      'A motort egy mágneskapcsoló indítja, öntartással. Két helyről lehet ' +
+      'indítani (S2, S4 záró gombok párhuzamosan) és két helyről leállítani ' +
+      '(S1, S3 bontó gombok sorosan). P a nyugalmi, Z az üzemi állapotot jelzi.',
+    steps: [
+      'Betáplálás a frekvenciaváltóra: L1, N és PE a Q-1 bemenetére.',
+      'A Q-1 kimenete (T1-T3) az F-1 megszakítóra, onnan a K-1 főérintkezőire.',
+      'K-1 kimenete a HK-1 motorvédőre, onnan a motor U1, V1, W1 kapcsára, a test a PE-sínre.',
+      'Vezérlés: L1 az F-2 megszakítóra, onnan a HK-1 13/14 segédérintkezőjére.',
+      'A két leállító nyomógomb sorosan: HK-1 14 az S1-re, S1 kimenete az S3-ra.',
+      'A két indító gomb és a K-1 13/14 öntartás párhuzamosan a tekercs A1 kapcsára.',
+      'K-1 A2 a nullára. Z a tekerccsel párhuzamosan, P a K-1 21/22 bontóján keresztül.'
+    ],
     world: [1160, 1260],
     parts: [
       part('SUP', 'feed', 40, 40, 'Betáplálás'),
@@ -225,6 +238,19 @@
     id: 'D',
     title: 'Irányváltós motorvezérlés',
     subtitle: 'Két mágneskapcsoló · fáziscsere · kölcsönös reteszelés',
+    brief:
+      'K-1 előre, K-2 hátra forgatja a motort - a K-2 két fázist cserél. ' +
+      'A két mágneskapcsoló kölcsönösen reteszőli egymást a 81/82 bontó ' +
+      'érintkezőkkel, így egyszerre soha nem húzhatnak meg.',
+    steps: [
+      'Betáplálás a frekvenciaváltóra, onnan F-1, majd a K-1 és K-2 főérintkezőire.',
+      'A K-2-n L1 és L3 fel van cserélve (1 ↔ 5), ez adja az ellenkező forgásirányt.',
+      'Mindkét mágneskapcsoló kimenete a HK-1 motorvédőre, onnan a motorra.',
+      'Vezérlés: L1 az F-2-re, onnan a HK-1 13/14 segédérintkezőjére, majd az S1 leállítóra.',
+      'S2 indító és K-1 13/14 öntartás párhuzamosan, onnan a K-2 81/82 reteszen át a K-1 tekercsre.',
+      'S3 indító és K-2 13/14 öntartás párhuzamosan, onnan a K-1 81/82 reteszen át a K-2 tekercsre.',
+      'P a K-1 és K-2 51/52 bontó érintkezőin sorosan jelzi az álló állapotot; Z1 és Z2 az irányokat.'
+    ],
     world: [1260, 1440],
     parts: [
       part('SUP', 'feed', 40, 40, 'Betáplálás'),
