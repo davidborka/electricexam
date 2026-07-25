@@ -31,7 +31,8 @@ Négy feladat van benne, az eredeti vizsgarajzok alapján:
 - **Feszültség be**: a betáplálás alá kerül. Innentől él a szimuláció.
 - **Ellenőrzés**: elektromosan hasonlítja a bekötésedet a referenciamegoldáshoz -
   nem kábelenként, hanem csomópontonként, tehát a más útvonalon vezetett, de
-  helyes bekötés is jó.
+  helyes bekötés is jó. A bekötés sorrendje nem számít, és a sorkapocs sínen
+  mindegy, melyik csavart használod: a sín minden kapcsa egy csomópont.
 - **Megoldás**: bekötögeti a referenciamegoldást, üzem módba vált, feszültséget
   ad és behúzza a motorvédőt - így azonnal ki lehet próbálni. **Újra**: üres tábla.
 - **Rajz**: az eredeti vizsgarajz.

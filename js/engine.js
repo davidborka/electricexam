@@ -263,10 +263,25 @@
 
   /* Bekotes-ellenorzes: a felhasznalo huzalai altal kepzett csomopont-felosztast
      hasonlitja a megoldasehoz. Nem huzalonkent egyezteti, hanem elektromosan. */
-  EE.checkWiring = function (solution, wires) {
+  EE.checkWiring = function (solution, wires, parts) {
     var want = new DSU(),
       got = new DSU(),
       known = new Set();
+
+    /* A sorkapocs sin minden csavarja ugyanaz a csomopont. Enelkul a validator
+       azt kerne, hogy pont ugyanarra a csavarra koss, mint a referencia - ez
+       villamosan ertelmetlen elvaras. */
+    (parts || []).forEach(function (p) {
+      if (!EE.PARTS[p.type] || !EE.PARTS[p.type].equipotential) return;
+      var ts = EE.termsOf(p), first = p.id + '.' + ts[0].id;
+      ts.forEach(function (t) {
+        var key = p.id + '.' + t.id;
+        known.add(key);
+        want.union(first, key);
+        got.union(first, key);
+      });
+    });
+
     solution.forEach(function (s) {
       want.union(s[0], s[1]);
       known.add(s[0]);

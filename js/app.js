@@ -695,7 +695,7 @@
   };
 
   $('bCheck').onclick = function () {
-    var r = EE.checkWiring(S.task.solution, S.board.wires);
+    var r = EE.checkWiring(S.task.solution, S.board.wires, S.board.parts);
     var html = '<div class="eyebrow">Ellenőrzés</div><h2>' + esc(S.task.title) + '</h2><div class="report">';
     if (r.ok) {
       html += '<div class="verdict ok">A bekötés megegyezik a referenciamegoldással.</div>';

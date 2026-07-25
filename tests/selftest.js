@@ -404,7 +404,7 @@
       sim.shorts.size === 0 && lit(sim, 'E1.on'));
     ok('G: az ellenőrzés a mérő megkerülését felesleges kötésként jelzi',
       window.EE.checkWiring(window.EE.TASKS.G.solution,
-        b3.wires.map(function (w) { return { a: w.a, b: w.b }; })).extra.length === 1);
+        b3.wires.map(function (w) { return { a: w.a, b: w.b }; }), b3.parts).extra.length === 1);
 
     /* testzarlat a Fi mogott */
     var b4 = board('G');
@@ -414,16 +414,40 @@
     ok('G: testzárlat kiveri a Fi-relét', get(b4, 'FI').st.tripped === true);
   })();
 
+  /* --- sorkapocs sin: barmelyik csavar jo --------------------------- */
+  (function () {
+    var t = window.EE.TASKS.A;
+    var parts = board('A').parts;
+    var swap = function (k) {
+      return k === 'NB.b1' ? 'NB.b6' : k === 'NB.b2' ? 'NB.b5' : k === 'PB.b1' ? 'PB.b4' : k;
+    };
+    var w = t.solution.map(function (s, i) { return { id: 'w' + i, a: swap(s[0]), b: swap(s[1]) }; });
+    var r = window.EE.checkWiring(t.solution, w, parts);
+    ok('Ellenőrzés: a sín bármelyik csavarját elfogadja', r.ok === true,
+       r.ok ? '' : r.missing.length + ' hiányzó, ' + r.extra.length + ' felesleges');
+
+    var w2 = t.solution.map(function (s, i) { return { id: 'w' + i, a: s[0], b: s[1] }; });
+    w2.push({ id: 'br', a: 'NB.b5', b: 'NB.b6' });
+    ok('Ellenőrzés: a sínen belüli áthidalás nem hiba',
+       window.EE.checkWiring(t.solution, w2, parts).extra.length === 0);
+
+    var w3 = t.solution.map(function (s, i) {
+      return { id: 'w' + i, a: s[0] === 'NB.b2' ? 'PB.b3' : s[0], b: s[1] };
+    });
+    ok('Ellenőrzés: a nulla helyett PE-sínre kötés viszont hiba',
+       window.EE.checkWiring(t.solution, w3, parts).ok === false);
+  })();
+
   /* --- ellenorzo fuggveny ------------------------------------------- */
   (function () {
     var t = EE.TASKS.A;
     var full = t.solution.map(function (s, i) { return { id: 'w' + i, a: s[0], b: s[1], color: s[2] }; });
-    ok('Ellenőrzés: a teljes megoldás hibátlan', EE.checkWiring(t.solution, full).ok === true);
+    ok('Ellenőrzés: a teljes megoldás hibátlan', EE.checkWiring(t.solution, full, board('A').parts).ok === true);
     var short1 = full.slice(0, full.length - 3);
-    var r = EE.checkWiring(t.solution, short1);
+    var r = EE.checkWiring(t.solution, short1, board('A').parts);
     ok('Ellenőrzés: hiányzó kötéseket jelez', !r.ok && r.missing.length === 3);
     var wrong = full.concat([{ id: 'wx', a: 'F1.2', b: 'E2.2', color: 'bk' }]);
-    ok('Ellenőrzés: felesleges kötést jelez', EE.checkWiring(t.solution, wrong).extra.length === 1);
+    ok('Ellenőrzés: felesleges kötést jelez', EE.checkWiring(t.solution, wrong, board('A').parts).extra.length === 1);
   })();
 
   window.EE_TEST = { results: out, fails: fails };
