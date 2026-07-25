@@ -766,6 +766,39 @@
     }
   };
 
+  /* --- egyfazisu fogyasztasmero (kozvetlen meresu) ---------------------- */
+  P.meter1 = {
+    name: 'Fogyasztásmérő 1~',
+    w: 240,
+    h: 220,
+    terms: [
+      { id: '1', x: 60, y: 0, dir: 'n', role: 'L', t: '1' },
+      { id: '4', x: 180, y: 0, dir: 'n', role: 'N', t: '4' },
+      { id: '3', x: 60, y: 220, dir: 's', role: 'L', t: '3' },
+      { id: '6', x: 180, y: 220, dir: 's', role: 'N', t: '6' }
+    ],
+    /* A fazis az 1-3, a nulla a 4-6 kapcson megy at a meron. */
+    links: function () {
+      return [['1', '3'], ['4', '6']];
+    },
+    draw: function (p, st, ctx) {
+      var l = hasPhase(ctx.rails('3')), n = ctx.rails('6').has('N');
+      return (
+        shell(240, 220) +
+        '<text class="ptitle" x="16" y="34">' + (p.label || 'kWh') + '</text>' +
+        '<text class="pmeta" x="16" y="54">közvetlen mérésű · 1×63 A</text>' +
+        '<rect class="meterwin" x="16" y="70" width="208" height="60" rx="7"/>' +
+        '<text class="meterdigits" x="120" y="113">' + (l && n ? '0 0 0 0 , 0' : '- - - - , -') + '</text>' +
+        '<text class="pmeta sm" x="120" y="148">kWh</text>' +
+        '<circle class="phled ' + (l ? 'lit' : '') + '" cx="86" cy="176" r="11"/>' +
+        '<text class="pmeta sm" x="86" y="202">L</text>' +
+        '<circle class="phled nled ' + (n ? 'lit' : '') + '" cx="154" cy="176" r="11"/>' +
+        '<text class="pmeta sm" x="154" y="202">N</text>' +
+        label(240, 220, !n ? 'nincs nulla - nem mér' : l ? 'fázis és nulla a helyén' : 'nincs fázis')
+      );
+    }
+  };
+
   /* --- fokapcsolo (3P+N) ------------------------------------------------ */
   P.mainsw = {
     name: 'Főkapcsoló 3P+N',

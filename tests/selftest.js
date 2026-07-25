@@ -357,6 +357,63 @@
       get(b4, 'F1').st.tripped || get(b4, 'F2').st.tripped || get(b4, 'F0').st.tripped);
   })();
 
+  /* --- G feladat: egyfazisu merohely -------------------------------- */
+  (function () {
+    var b = board('G'), sim;
+    var meterOk = function (s) {
+      var m = get(b, 'KWH'), c = s.ctxFor(m);
+      return window.EE.hasPhase(c.rails('3')) && c.rails('6').has('N');
+    };
+
+    sim = window.EE.solve(b, Date.now());
+    ok('G: feszültségmentesen semmi nem világít', !lit(sim, 'E1.on'));
+
+    get(b, 'SUP').st.on = true;
+    sim = window.EE.solve(b, Date.now());
+    ok('G: bekapcsolás után nincs zárlat', sim.shorts.size === 0 && !sim.earthFault);
+    ok('G: a mérőn átmegy a fázis és a nulla', meterOk(sim));
+    ok('G: a lámpa világít', lit(sim, 'E1.on'));
+
+    get(b, 'X1').st.plug = true;
+    sim = window.EE.solve(b, Date.now());
+    ok('G: a dugalj működik', lit(sim, 'X1.on'));
+
+    get(b, 'FI').st.on = false;
+    sim = window.EE.solve(b, Date.now());
+    ok('G: Fi lekapcsolva minden fogyasztó feszültségmentes', !lit(sim, 'E1.on') && !lit(sim, 'X1.on'));
+    get(b, 'FI').st.on = true;
+
+    get(b, 'FM').st.on = false;
+    sim = window.EE.solve(b, Date.now());
+    ok('G: főkismegszakító lekapcsolva sincs feszültség', !lit(sim, 'E1.on'));
+    get(b, 'FM').st.on = true;
+
+    /* a meron at kell vezetni a nullat is */
+    var b2 = board('G');
+    get(b2, 'SUP').st.on = true;
+    b2.wires = b2.wires.filter(function (w) { return !(w.a === 'NB0.b1' && w.b === 'KWH.4'); });
+    sim = window.EE.solve(b2, Date.now());
+    ok('G: a mérő nullája nélkül nincs fogyasztói nulla', !lit(sim, 'E1.on'));
+
+    /* a merot megkerulve is mukodne - de az mar nem merne */
+    var b3 = board('G');
+    get(b3, 'SUP').st.on = true;
+    b3.wires.push({ id: 'bp', a: 'F0.2', b: 'FM.1', color: 'br' });
+    sim = window.EE.solve(b3, Date.now());
+    ok('G: a mérőt megkerülő fázis nem okoz zárlatot, de a mérő megkerülhető lesz',
+      sim.shorts.size === 0 && lit(sim, 'E1.on'));
+    ok('G: az ellenőrzés a mérő megkerülését felesleges kötésként jelzi',
+      window.EE.checkWiring(window.EE.TASKS.G.solution,
+        b3.wires.map(function (w) { return { a: w.a, b: w.b }; })).extra.length === 1);
+
+    /* testzarlat a Fi mogott */
+    var b4 = board('G');
+    get(b4, 'SUP').st.on = true;
+    b4.wires.push({ id: 'ef', a: 'F2.2', b: 'PB.b3', color: 'bk' });
+    sim = window.EE.solve(b4, Date.now());
+    ok('G: testzárlat kiveri a Fi-relét', get(b4, 'FI').st.tripped === true);
+  })();
+
   /* --- ellenorzo fuggveny ------------------------------------------- */
   (function () {
     var t = EE.TASKS.A;

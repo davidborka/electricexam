@@ -16,6 +16,7 @@ Négy feladat van benne, az eredeti vizsgarajzok alapján:
 | **D** | Irányváltós motorvezérlés | Két mágneskapcsoló, fáziscsere, kölcsönös reteszelés |
 | **E** | Egyfázisú motorindítás | Mágneskapcsoló, öntartás, motorvédő, indító és leállító gomb, üzemjelzés |
 | **F** | Háromfázisú mérőhely | Főbiztosító, közvetlen mérésű fogyasztásmérő, főkapcsoló, 4 pólusú Fi-relé, fázisonként egy áramkör |
+| **G** | Egyfázisú mérőhely | Főbiztosító, egyfázisú fogyasztásmérő (1-3 / 4-6), főkismegszakító, Fi-relé, dugalj és lámpa |
 
 ## Használat
 
