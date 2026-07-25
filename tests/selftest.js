@@ -252,6 +252,111 @@
       sim.shorts.size > 0 || get(bx, 'F1').st.tripped === true);
   })();
 
+  /* --- E feladat: egyfazisu motorinditas ---------------------------- */
+  (function () {
+    var b = board('E'), sim;
+    var run = function (s) { return !!s.live['M.run']; };
+
+    get(b, 'SUP').st.on = true;
+    sim = window.EE.solve(b, Date.now());
+    ok('E: bekapcsolás után nincs zárlat', sim.shorts.size === 0 && !sim.earthFault);
+    ok('E: motorvédő nélkül nincs vezérlés', !lit(sim, 'K1.coil'));
+
+    get(b, 'HK').st.on = true;
+    sim = window.EE.solve(b, Date.now());
+    ok('E: HK-1 behúzva a P (áll) lámpa világít', lit(sim, 'P.on'));
+    ok('E: a motor áll, Z sötét', !run(sim) && !lit(sim, 'Z.on'));
+
+    get(b, 'S2').st.p = true;
+    sim = window.EE.solve(b, Date.now());
+    ok('E: S2 indítógombra a mágneskapcsoló meghúz', lit(sim, 'K1.coil'));
+    ok('E: a motor forog', run(sim));
+    ok('E: Z világít, P elalszik', lit(sim, 'Z.on') && !lit(sim, 'P.on'));
+
+    get(b, 'S2').st.p = false;
+    sim = window.EE.solve(b, Date.now());
+    ok('E: gomb elengedve az öntartás tartja', lit(sim, 'K1.coil') && run(sim));
+
+    get(b, 'S1').st.p = true;
+    sim = window.EE.solve(b, Date.now());
+    ok('E: S1 bontó gomb leállít', !lit(sim, 'K1.coil') && !run(sim));
+    get(b, 'S1').st.p = false;
+    sim = window.EE.solve(b, Date.now());
+    ok('E: leállítás után nem indul újra magától', !lit(sim, 'K1.coil'));
+
+    get(b, 'S2').st.p = true;
+    sim = window.EE.solve(b, Date.now());
+    get(b, 'S2').st.p = false;
+    get(b, 'HK').st.on = false;
+    sim = window.EE.solve(b, Date.now());
+    ok('E: motorvédő lekapcsolva a motor leáll', !run(sim));
+
+    /* a motor nullaja nelkul nincs forgas */
+    var b2 = board('E');
+    get(b2, 'SUP').st.on = true;
+    get(b2, 'HK').st.on = true;
+    b2.wires = b2.wires.filter(function (w) { return !(w.a === 'NB.b1' && w.b === 'M.U2'); });
+    get(b2, 'S2').st.p = true;
+    sim = window.EE.solve(b2, Date.now());
+    ok('E: a motor nullája nélkül nem forog', !run(sim));
+  })();
+
+  /* --- F feladat: haromfazisu merohely ------------------------------ */
+  (function () {
+    var b = board('F'), sim;
+    var meterPhases = function (s) {
+      var m = get(b, 'KWH');
+      return ['3', '6', '9'].map(function (t) { return window.EE.phaseOf(s.ctxFor(m).rails(t)); });
+    };
+
+    get(b, 'SUP').st.on = true;
+    sim = window.EE.solve(b, Date.now());
+    ok('F: bekapcsolás után nincs zárlat', sim.shorts.size === 0 && !sim.earthFault);
+    ok('F: a mérő mindhárom fázist átengedi', JSON.stringify(meterPhases(sim)) === JSON.stringify(['L1', 'L2', 'L3']));
+    ok('F: főkapcsoló nélkül a lámpák sötétek', !lit(sim, 'E1.on') && !lit(sim, 'E2.on'));
+
+    get(b, 'FK').st.on = true;
+    sim = window.EE.solve(b, Date.now());
+    ok('F: főkapcsoló bekapcsolva mindkét lámpa világít', lit(sim, 'E1.on') && lit(sim, 'E2.on'));
+    ok('F: a két lámpa külön fázison van',
+      window.EE.phaseOf(sim.railsAt('E1.1')) !== window.EE.phaseOf(sim.railsAt('E2.1')));
+
+    get(b, 'X1').st.plug = true;
+    sim = window.EE.solve(b, Date.now());
+    ok('F: a dugaljba dugott fogyasztó működik', lit(sim, 'X1.on'));
+
+    get(b, 'FI').st.on = false;
+    sim = window.EE.solve(b, Date.now());
+    ok('F: Fi-relé lekapcsolva minden fogyasztó feszültségmentes',
+      !lit(sim, 'E1.on') && !lit(sim, 'E2.on') && !lit(sim, 'X1.on'));
+    get(b, 'FI').st.on = true;
+
+    /* a nullat a meron keresztul kell vezetni */
+    var b2 = board('F');
+    get(b2, 'SUP').st.on = true;
+    get(b2, 'FK').st.on = true;
+    b2.wires = b2.wires.filter(function (w) { return !(w.a === 'NB0.b1' && w.b === 'KWH.10'); });
+    sim = window.EE.solve(b2, Date.now());
+    ok('F: a mérő nullája nélkül nincs fogyasztói nulla', !lit(sim, 'E1.on') && !lit(sim, 'E2.on'));
+
+    /* testzarlat a Fi mogott */
+    var b3 = board('F');
+    get(b3, 'SUP').st.on = true;
+    get(b3, 'FK').st.on = true;
+    b3.wires.push({ id: 'ef', a: 'F2.2', b: 'PB.b3', color: 'bk' });
+    sim = window.EE.solve(b3, Date.now());
+    ok('F: testzárlat kiveri a Fi-relét', get(b3, 'FI').st.tripped === true);
+
+    /* ket fazis osszekotese zarlat */
+    var b4 = board('F');
+    get(b4, 'SUP').st.on = true;
+    get(b4, 'FK').st.on = true;
+    b4.wires.push({ id: 'sc', a: 'F1.2', b: 'F2.2', color: 'bk' });
+    sim = window.EE.solve(b4, Date.now());
+    ok('F: két fázis összekötése zárlat és kioldást okoz',
+      get(b4, 'F1').st.tripped || get(b4, 'F2').st.tripped || get(b4, 'F0').st.tripped);
+  })();
+
   /* --- ellenorzo fuggveny ------------------------------------------- */
   (function () {
     var t = EE.TASKS.A;

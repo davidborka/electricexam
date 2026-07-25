@@ -407,6 +407,20 @@ text { user-select: none; }
 
 .knobbg { fill: #d5d2ca; stroke: #aeaba2; }
 .knob { fill: #2f343b; }
+.knob.knob-red { fill: #d0402f; }
+
+.meterwin { fill: #22262c; stroke: #14181d; stroke-width: 2; }
+.meterdigits {
+  font-family: var(--mono);
+  font-size: 30px;
+  font-weight: 700;
+  fill: #e6e2d6;
+  text-anchor: middle;
+  letter-spacing: 0.06em;
+}
+.phled { fill: #6c757f; stroke: rgba(0, 0, 0, 0.3); }
+.phled.lit { fill: var(--live); filter: url(#fGlow); }
+.phled.nled.lit { fill: var(--w-bl); }
 
 .vfdslash { stroke: #6a7a8d; stroke-width: 2.5; }
 .vfdtxt {
@@ -784,10 +798,13 @@ text { user-select: none; }
 @media (max-width: 760px) {
   header { padding: 8px 10px; gap: 9px; }
   .brand span, .task-name { display: none; }
-  .brand { font-size: 15px; }
-  .status { padding: 5px 9px; font-size: 10px; }
+  .brand { font-size: 0; }            /* csak a villám-favikon marad, a szó nem fér el */
+  .brand::before { content: "VL"; font-size: 15px; letter-spacing: 0.04em; }
+  .status { padding: 5px 8px; font-size: 10px; }
   .status .txt { display: none; }
-  .tabs button { width: 34px; height: 32px; font-size: 13px; }
+  .tabs { padding: 2px; gap: 2px; }
+  .tabs button { width: 30px; height: 32px; font-size: 12.5px; }
+  .icon { width: 34px; height: 34px; }
 
   /* két sor: fent az üzemmód és a feszültség, lent a színek meg az eszközök */
   .dock {

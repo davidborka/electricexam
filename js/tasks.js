@@ -302,13 +302,157 @@
     ]
   };
 
-  EE.TASKS = { A: A, B: B, C: C, D: D };
-  EE.TASK_ORDER = ['A', 'B', 'C', 'D'];
+
+  /* ================= E feladat ========================================= */
+  var E = {
+    id: 'E',
+    title: 'Egyfázisú motorindítás',
+    subtitle: 'Mágneskapcsoló · öntartás · motorvédő · üzemjelzés',
+    world: [1240, 1270],
+    brief:
+      'Ugyanaz a vezérlési logika, mint a C feladatban, de egyfázisú motorral és ' +
+      'frekvenciaváltó nélkül. A motort mágneskapcsoló kapcsolja, öntartással: az ' +
+      'indítógomb elengedése után a K-1 saját záró érintkezője tartja meg magát. ' +
+      'A leállító nyomógomb nyugalmi helyzetben zárt, ezért a megszakadása is leállít.',
+    steps: [
+      'Betáplálás L a főáramköri F-1 megszakítóra, a nulla az N-sínre, a védőföld a PE-sínre.',
+      'F-1 kimenete a K-1 főérintkezőjére (1), onnan a 2-es kapocs a HK-1 motorvédőre.',
+      'HK-1 kimenete a motor U1 kapcsára, a motor U2 kapcsa az N-sínre, a test a PE-sínre.',
+      'Vezérlés: F-1 bemenetéről a fázis az F-2 megszakítóra, onnan a HK-1 13/14 segédérintkezőjére.',
+      'HK-1 14 az S1 leállító bontó gombjára, onnan az S2 indító záró gombra.',
+      'Az S2 kimenete és a K-1 13/14 záró érintkezője párhuzamosan megy a K-1 tekercs A1 kapcsára.',
+      'K-1 A2 a nullára. A Z zöld lámpa a tekerccsel párhuzamosan, a P piros a K-1 21/22 bontóján át.'
+    ],
+    parts: [
+      part('SUP', 'feed', 40, 60, 'Betáplálás'),
+      part('F1', 'mcb', 300, 120, 'F-1'),
+      part('K1', 'contactor', 220, 380, 'K-1', {
+        aux: [['13', '14', 'no'], ['21', '22', 'nc']]
+      }),
+      part('HK', 'mprot', 240, 740, 'HK-1', { poles: 1 }),
+      part('M', 'motor1', 245, 1000, 'M1'),
+
+      part('F2', 'mcb', 700, 120, 'F-2'),
+      part('S1', 'btnNC', 660, 320, 'S1'),
+      part('S2', 'btn', 830, 320, 'S2'),
+      part('P', 'pilot', 660, 500, 'P', { color: 'red' }),
+      part('Z', 'pilot', 800, 500, 'Z', { color: 'green' }),
+      part('NB', 'busbar', 660, 680, 'N-sín'),
+      part('PB', 'busbar', 660, 820, 'PE-sín')
+    ],
+    solution: [
+      ['SUP.L1', 'F1.1', 'br'],
+      ['SUP.N', 'NB.b0', 'bl'],
+      ['SUP.PE', 'PB.b0', 'gy'],
+      ['F1.1', 'F2.1', 'br'],
+
+      ['F1.2', 'K1.1', 'br'],
+      ['K1.2', 'HK.L1', 'br'],
+      ['HK.T1', 'M.U1', 'br'],
+      ['NB.b1', 'M.U2', 'bl'],
+      ['PB.b1', 'M.PE', 'gy'],
+
+      ['F2.2', 'HK.13', 'br'],
+      ['HK.14', 'S1.1', 'br'],
+      ['S1.2', 'S2.3', 'br'],
+      ['S1.2', 'K1.13', 'br'],
+      ['S2.4', 'K1.A1', 'br'],
+      ['K1.14', 'K1.A1', 'br'],
+      ['K1.A2', 'NB.b2', 'bl'],
+      ['K1.A1', 'Z.X1', 'br'],
+      ['Z.X2', 'NB.b3', 'bl'],
+      ['HK.14', 'K1.21', 'br'],
+      ['K1.22', 'P.X1', 'br'],
+      ['P.X2', 'NB.b4', 'bl']
+    ]
+  };
+
+  /* ================= F feladat ========================================= */
+  var F = {
+    id: 'F',
+    title: 'Háromfázisú mérőhely',
+    subtitle: 'Fogyasztásmérő · főkapcsoló · 4 pólusú Fi-relé',
+    world: [1500, 1560],
+    brief:
+      'Mérőhely kialakítása: a hálózat a főbiztosítón át a közvetlen mérésű ' +
+      'háromfázisú fogyasztásmérőre megy, onnan a főkapcsolóra, majd a 4 pólusú ' +
+      'Fi-relére. A Fi mögül indul a három egyfázisú áramkör - fázisonként egy, ' +
+      'hogy a terhelés elosztott legyen. A nullát a mérőn át kell vezetni, és a ' +
+      'fogyasztói nulla már a Fi-relé után lévő sínről jön.',
+    steps: [
+      'A hálózat három fázisa az F-0 főbiztosító bemenetére, a nulla a mérő előtti N-sínre, a PE a PE-sínre.',
+      'F-0 kimenete a mérő 1, 4, 7 kapcsára, a nulla a mérő 10-es kapcsára.',
+      'A mérő 3, 6, 9 kimenete a főkapcsolóra, a 11-es kapocs a főkapcsoló N kapcsára.',
+      'A főkapcsoló kimenete a 4 pólusú Fi-relé bemenetére - a nulla is a Fi-n megy át.',
+      'A Fi kimenetéről a három fázis az F-1, F-2, F-3 megszakítóra, a nulla a Fi utáni N-sínre.',
+      'F-1 a dugaljra, F-2 és F-3 egy-egy lámpára. A nulla mindegyikhez a Fi utáni sínről.',
+      'A védőföld végig a PE-sínről megy, sehol nincs kapcsolva.'
+    ],
+    parts: [
+      part('SUP', 'feed3', 40, 60, 'Betáplálás'),
+      part('F0', 'mcb3', 300, 60, 'F-0'),
+      part('KWH', 'meter3', 300, 320, 'kWh'),
+      part('FK', 'mainsw', 320, 680, 'FK'),
+      part('FI', 'rcd', 320, 980, 'Fi-1', { poles: 4 }),
+
+      part('NB0', 'busbar', 700, 60, 'N-sín (mérő előtt)'),
+      part('PB', 'busbar', 700, 200, 'PE-sín'),
+      part('NB', 'busbar', 700, 1280, 'N-sín (Fi után)'),
+
+      part('F1', 'mcb', 700, 1080, 'F-1'),
+      part('F2', 'mcb', 810, 1080, 'F-2'),
+      part('F3', 'mcb', 920, 1080, 'F-3'),
+
+      part('X1', 'socket', 1080, 500, 'X1'),
+      part('E1', 'lamp', 1080, 700, 'E1'),
+      part('E2', 'lamp', 1080, 900, 'E2')
+    ],
+    solution: [
+      ['SUP.L1', 'F0.1a', 'br'],
+      ['SUP.L2', 'F0.1b', 'bk'],
+      ['SUP.L3', 'F0.1c', 'gr'],
+      ['SUP.N', 'NB0.b0', 'bl'],
+      ['SUP.PE', 'PB.b0', 'gy'],
+
+      ['F0.2a', 'KWH.1', 'br'],
+      ['F0.2b', 'KWH.4', 'bk'],
+      ['F0.2c', 'KWH.7', 'gr'],
+      ['NB0.b1', 'KWH.10', 'bl'],
+
+      ['KWH.3', 'FK.L1', 'br'],
+      ['KWH.6', 'FK.L2', 'bk'],
+      ['KWH.9', 'FK.L3', 'gr'],
+      ['KWH.11', 'FK.N', 'bl'],
+
+      ['FK.T1', 'FI.L1', 'br'],
+      ['FK.T2', 'FI.L2', 'bk'],
+      ['FK.T3', 'FI.L3', 'gr'],
+      ['FK.TN', 'FI.N1', 'bl'],
+
+      ['FI.T1', 'F1.1', 'br'],
+      ['FI.T2', 'F2.1', 'bk'],
+      ['FI.T3', 'F3.1', 'gr'],
+      ['FI.N2', 'NB.b0', 'bl'],
+
+      ['F1.2', 'X1.L', 'br'],
+      ['NB.b1', 'X1.N', 'bl'],
+      ['PB.b1', 'X1.PE', 'gy'],
+
+      ['F2.2', 'E1.1', 'bk'],
+      ['NB.b2', 'E1.2', 'bl'],
+
+      ['F3.2', 'E2.1', 'gr'],
+      ['NB.b3', 'E2.2', 'bl']
+    ]
+  };
+
+  EE.TASKS = { A: A, B: B, C: C, D: D, E: E, F: F };
+  EE.TASK_ORDER = ['A', 'B', 'C', 'D', 'E', 'F'];
 
   /* Palettarol hozzaadhato alkatreszek */
   EE.PALETTE = [
     'sw1', 'sw2', 'swx', 'btn', 'btnNC', 'lamp', 'pilot', 'socket',
     'busbar', 'mcb', 'mcb3', 'rcd', 'stair', 'contactor',
-    'mprot', 'vfd', 'motor', 'feed'
+    'mprot', 'vfd', 'motor', 'motor1', 'feed', 'feed3', 'meter3', 'mainsw'
   ];
 })();

@@ -33,6 +33,7 @@
   /* --- betaplalas ------------------------------------------------------ */
   P.feed = {
     name: 'Betáplálás',
+    supply: true,
     w: 150,
     h: 190,
     terms: [
@@ -65,19 +66,38 @@
   P.rcd = {
     name: 'Fi-relé',
     w: 150,
+    wOf: function (p) { return p.opt && p.opt.poles === 4 ? 240 : 150; },
     h: 160,
-    terms: [
-      { id: 'L1', x: 42, y: 0, dir: 'n', role: 'L', t: '1' },
-      { id: 'N1', x: 108, y: 0, dir: 'n', role: 'N', t: 'N' },
-      { id: 'L2', x: 42, y: 160, dir: 's', role: 'L', t: '2' },
-      { id: 'N2', x: 108, y: 160, dir: 's', role: 'N', t: 'N' }
-    ],
-    protect: { poles: ['L2'] },
+    /* ket polus (1P+N) az alapertelmezett; opt.poles = 4 eseten haromfazisu */
+    terms: function (p) {
+      if (!p.opt || p.opt.poles !== 4) {
+        return [
+          { id: 'L1', x: 42, y: 0, dir: 'n', role: 'L', t: '1' },
+          { id: 'N1', x: 108, y: 0, dir: 'n', role: 'N', t: 'N' },
+          { id: 'L2', x: 42, y: 160, dir: 's', role: 'L', t: '2' },
+          { id: 'N2', x: 108, y: 160, dir: 's', role: 'N', t: 'N' }
+        ];
+      }
+      return [
+        { id: 'L1', x: 40, y: 0, dir: 'n', role: 'L', t: 'L1' },
+        { id: 'L2', x: 92, y: 0, dir: 'n', role: 'L', t: 'L2' },
+        { id: 'L3', x: 144, y: 0, dir: 'n', role: 'L', t: 'L3' },
+        { id: 'N1', x: 200, y: 0, dir: 'n', role: 'N', t: 'N' },
+        { id: 'T1', x: 40, y: 160, dir: 's', role: 'L', t: 'T1' },
+        { id: 'T2', x: 92, y: 160, dir: 's', role: 'L', t: 'T2' },
+        { id: 'T3', x: 144, y: 160, dir: 's', role: 'L', t: 'T3' },
+        { id: 'N2', x: 200, y: 160, dir: 's', role: 'N', t: 'N' }
+      ];
+    },
+    protect: { poles: ['L2', 'T1', 'T2', 'T3'] },
     init: function () {
       return { on: true, tripped: false };
     },
-    links: function (st) {
-      return st.on && !st.tripped ? [['L1', 'L2'], ['N1', 'N2']] : [];
+    links: function (st, p) {
+      if (!st.on || st.tripped) return [];
+      return p.opt && p.opt.poles === 4
+        ? [['L1', 'T1'], ['L2', 'T2'], ['L3', 'T3'], ['N1', 'N2']]
+        : [['L1', 'L2'], ['N1', 'N2']];
     },
     update: function (st, p, ctx) {
       if (st.on && !st.tripped && ctx.earth()) st.tripped = true;
@@ -90,16 +110,17 @@
     },
     draw: function (p, st) {
       var up = st.on && !st.tripped;
+      var w = p.opt && p.opt.poles === 4 ? 240 : 150;
       return (
-        shell(150, 160) +
-        din(150, 160) +
+        shell(w, 160) +
+        din(w, 160) +
         '<text class="ptitle" x="14" y="30">' + (p.label || 'Fi-1') + '</text>' +
         '<text class="pmeta" x="14" y="48">30 mA / 40 A</text>' +
-        '<rect class="lever ' + (up ? 'lv-on' : 'lv-off') + '" x="' + (up ? 100 : 100) + '" y="' + (up ? 92 : 114) + '" width="34" height="26" rx="5"/>' +
-        '<text class="lvtxt" x="117" y="' + (up ? 110 : 132) + '">' + (up ? 'I' : '0') + '</text>' +
+        '<rect class="lever ' + (up ? 'lv-on' : 'lv-off') + '" x="' + (w - 50) + '" y="' + (up ? 92 : 114) + '" width="34" height="26" rx="5"/>' +
+        '<text class="lvtxt" x="' + (w - 33) + '" y="' + (up ? 110 : 132) + '">' + (up ? 'I' : '0') + '</text>' +
         (st.tripped ? '<circle class="trip" cx="30" cy="118" r="11"/><text class="triptxt" x="30" y="123">!</text>' : '') +
         '<text class="pmeta" x="14" y="' + 122 + '">TEST</text>' +
-        label(150, 160, st.tripped ? 'Fi kioldott' : 'Fi-relé')
+        label(w, 160, st.tripped ? 'Fi kioldott' : (p.opt && p.opt.poles === 4 ? '4 pólusú Fi-relé' : 'Fi-relé'))
       );
     }
   };
@@ -540,25 +561,37 @@
   P.mprot = {
     name: 'Motorvédő kapcsoló',
     protect: { poles: ['T1', 'T2', 'T3'] },
+    onePole: true,
     w: 200,
     h: 210,
-    terms: [
-      { id: 'L1', x: 44, y: 0, dir: 'n', role: 'L', t: 'L1' },
-      { id: 'L2', x: 100, y: 0, dir: 'n', role: 'L', t: 'L2' },
-      { id: 'L3', x: 156, y: 0, dir: 'n', role: 'L', t: 'L3' },
-      { id: 'T1', x: 44, y: 210, dir: 's', role: 'L', t: 'T1' },
-      { id: 'T2', x: 100, y: 210, dir: 's', role: 'L', t: 'T2' },
-      { id: 'T3', x: 156, y: 210, dir: 's', role: 'L', t: 'T3' },
-      { id: '13', x: 200, y: 76, dir: 'e', t: '13' },
-      { id: '14', x: 200, y: 134, dir: 'e', t: '14' }
-    ],
+    terms: function (p) {
+      var one = p.opt && p.opt.poles === 1;
+      var t = one
+        ? [
+            { id: 'L1', x: 100, y: 0, dir: 'n', role: 'L', t: 'L1' },
+            { id: 'T1', x: 100, y: 210, dir: 's', role: 'L', t: 'T1' }
+          ]
+        : [
+            { id: 'L1', x: 44, y: 0, dir: 'n', role: 'L', t: 'L1' },
+            { id: 'L2', x: 100, y: 0, dir: 'n', role: 'L', t: 'L2' },
+            { id: 'L3', x: 156, y: 0, dir: 'n', role: 'L', t: 'L3' },
+            { id: 'T1', x: 44, y: 210, dir: 's', role: 'L', t: 'T1' },
+            { id: 'T2', x: 100, y: 210, dir: 's', role: 'L', t: 'T2' },
+            { id: 'T3', x: 156, y: 210, dir: 's', role: 'L', t: 'T3' }
+          ];
+      return t.concat([
+        { id: '13', x: 200, y: 76, dir: 'e', t: '13' },
+        { id: '14', x: 200, y: 134, dir: 'e', t: '14' }
+      ]);
+    },
     init: function () {
       return { on: false, tripped: false };
     },
-    links: function (st) {
-      return st.on && !st.tripped
-        ? [['L1', 'T1'], ['L2', 'T2'], ['L3', 'T3'], ['13', '14']]
-        : [];
+    links: function (st, p) {
+      if (!st.on || st.tripped) return [];
+      return p.opt && p.opt.poles === 1
+        ? [['L1', 'T1'], ['13', '14']]
+        : [['L1', 'T1'], ['L2', 'T2'], ['L3', 'T3'], ['13', '14']];
     },
 
     tap: function (st) {
@@ -648,6 +681,153 @@
         '<text class="motortxt" x="95" y="90">3 ~</text>' +
         '<text class="motortxt" x="95" y="116">M</text>' +
         label(190, 190, r === 1 ? 'jobbra forog' : r === -1 ? 'balra forog' : 'áll')
+      );
+    }
+  };
+
+  /* --- haromfazisu betaplalas ------------------------------------------ */
+  P.feed3 = {
+    name: 'Betáplálás 3~',
+    supply: true,
+    w: 170,
+    h: 250,
+    terms: [
+      { id: 'L1', x: 170, y: 46, dir: 'e', role: 'L', t: 'L1' },
+      { id: 'L2', x: 170, y: 88, dir: 'e', role: 'L', t: 'L2' },
+      { id: 'L3', x: 170, y: 130, dir: 'e', role: 'L', t: 'L3' },
+      { id: 'N', x: 170, y: 172, dir: 'e', role: 'N', t: 'N' },
+      { id: 'PE', x: 170, y: 214, dir: 'e', role: 'PE', t: 'PE' }
+    ],
+    init: function () {
+      return { on: false };
+    },
+    sources: function (st) {
+      return st.on ? [['L1', 'L1'], ['L2', 'L2'], ['L3', 'L3'], ['N', 'N'], ['PE', 'PE']] : [];
+    },
+    tap: function (st) {
+      st.on = !st.on;
+    },
+    draw: function (p, st) {
+      return (
+        shell(170, 250, 'face-dark') +
+        '<text class="ptitle" x="16" y="32">HÁLÓZAT</text>' +
+        '<text class="pmeta" x="16" y="52">3×230/400 V · 50 Hz</text>' +
+        '<path class="wavy" d="M18,150 q12,-20 24,0 t24,0 t24,0"/>' +
+        (st.on ? '<circle class="coilled" cx="136" cy="150" r="9"/>' : '<circle class="pilotcap" cx="136" cy="150" r="9"/>') +
+        label(170, 250, st.on ? 'feszültség alatt' : 'feszültségmentes')
+      );
+    }
+  };
+
+  /* --- haromfazisu fogyasztasmero (kozvetlen merosu) --------------------- */
+  P.meter3 = {
+    name: 'Fogyasztásmérő 3~',
+    w: 300,
+    h: 240,
+    terms: [
+      { id: '1', x: 46, y: 0, dir: 'n', role: 'L', t: '1' },
+      { id: '4', x: 116, y: 0, dir: 'n', role: 'L', t: '4' },
+      { id: '7', x: 186, y: 0, dir: 'n', role: 'L', t: '7' },
+      { id: '10', x: 256, y: 0, dir: 'n', role: 'N', t: '10' },
+      { id: '3', x: 46, y: 240, dir: 's', role: 'L', t: '3' },
+      { id: '6', x: 116, y: 240, dir: 's', role: 'L', t: '6' },
+      { id: '9', x: 186, y: 240, dir: 's', role: 'L', t: '9' },
+      { id: '11', x: 256, y: 240, dir: 's', role: 'N', t: '11' }
+    ],
+    /* A mero atmenoen bekoti a fazisokat es a nullat: 1-3, 4-6, 7-9, 10-11. */
+    links: function () {
+      return [['1', '3'], ['4', '6'], ['7', '9'], ['10', '11']];
+    },
+    draw: function (p, st, ctx) {
+      var n = ctx.rails('11').has('N');
+      var ph = ['3', '6', '9'].map(function (t) { return EE.phaseOf(ctx.rails(t)); });
+      var distinct = ph.filter(Boolean).length === 3 && ph[0] !== ph[1] && ph[1] !== ph[2] && ph[0] !== ph[2];
+      var s =
+        shell(300, 240) +
+        '<text class="ptitle" x="16" y="34">' + (p.label || 'kWh') + '</text>' +
+        '<text class="pmeta" x="16" y="54">közvetlen mérésű · 3×80 A</text>' +
+        '<rect class="meterwin" x="16" y="70" width="268" height="66" rx="7"/>' +
+        /* A szimulacio nem mer energiat, ezert a szamlalo nullan all - kitalalt
+           fogyasztast nem irunk ki. A fazis- es nulla-LED viszont valos: abbol
+           latszik, hogy jol van-e bekotve a mero. */
+        '<text class="meterdigits" x="150" y="116">' + (distinct && n ? '0 0 0 0 0 , 0' : '- - - - - , -') + '</text>' +
+        '<text class="pmeta sm" x="150" y="152">kWh</text>';
+      ['L1', 'L2', 'L3'].forEach(function (nm, i) {
+        var okp = !!ph[i];
+        s += '<circle class="phled ' + (okp ? 'lit' : '') + '" cx="' + (58 + i * 62) + '" cy="182" r="11"/>' +
+          '<text class="pmeta sm" x="' + (58 + i * 62) + '" y="208">' + nm + '</text>';
+      });
+      s += '<circle class="phled nled ' + (n ? 'lit' : '') + '" cx="244" cy="182" r="11"/>' +
+        '<text class="pmeta sm" x="244" y="208">N</text>';
+      return s + label(300, 240,
+        !n ? 'nincs nulla - nem mér'
+          : distinct ? 'mind a három fázis a helyén'
+            : 'hiányzó vagy összekötött fázis');
+    }
+  };
+
+  /* --- fokapcsolo (3P+N) ------------------------------------------------ */
+  P.mainsw = {
+    name: 'Főkapcsoló 3P+N',
+    w: 240,
+    h: 190,
+    terms: [
+      { id: 'L1', x: 40, y: 0, dir: 'n', role: 'L', t: 'L1' },
+      { id: 'L2', x: 92, y: 0, dir: 'n', role: 'L', t: 'L2' },
+      { id: 'L3', x: 144, y: 0, dir: 'n', role: 'L', t: 'L3' },
+      { id: 'N', x: 200, y: 0, dir: 'n', role: 'N', t: 'N' },
+      { id: 'T1', x: 40, y: 190, dir: 's', role: 'L', t: 'T1' },
+      { id: 'T2', x: 92, y: 190, dir: 's', role: 'L', t: 'T2' },
+      { id: 'T3', x: 144, y: 190, dir: 's', role: 'L', t: 'T3' },
+      { id: 'TN', x: 200, y: 190, dir: 's', role: 'N', t: 'TN' }
+    ],
+    init: function () {
+      return { on: false };
+    },
+    links: function (st) {
+      return st.on ? [['L1', 'T1'], ['L2', 'T2'], ['L3', 'T3'], ['N', 'TN']] : [];
+    },
+    tap: function (st) {
+      st.on = !st.on;
+    },
+    draw: function (p, st) {
+      return (
+        shell(240, 190) +
+        '<text class="ptitle" x="16" y="32">' + (p.label || 'FK') + '</text>' +
+        '<text class="pmeta" x="16" y="50">főkapcsoló</text>' +
+        '<circle class="knobbg" cx="120" cy="112" r="44"/>' +
+        '<g transform="rotate(' + (st.on ? 45 : -45) + ' 120 112)"><rect class="knob knob-red" x="111" y="74" width="18" height="76" rx="9"/></g>' +
+        '<text class="pmeta sm" x="70" y="170">0</text>' +
+        '<text class="pmeta sm" x="170" y="170">I</text>' +
+        label(240, 190, st.on ? 'bekapcsolva' : 'kikapcsolva')
+      );
+    }
+  };
+
+  /* --- egyfazisu motor -------------------------------------------------- */
+  P.motor1 = {
+    name: 'Motor 1~',
+    w: 190,
+    h: 190,
+    terms: [
+      { id: 'U1', x: 60, y: 0, dir: 'n', role: 'L', t: 'U1' },
+      { id: 'U2', x: 130, y: 0, dir: 'n', role: 'N', t: 'U2' },
+      { id: 'PE', x: 190, y: 95, dir: 'e', role: 'PE', t: 'PE' }
+    ],
+    loads: function () {
+      return [{ key: 'run', a: 'U1', b: 'U2' }];
+    },
+    draw: function (p, st, ctx) {
+      var on = ctx.live(p.id + '.run');
+      return (
+        shell(190, 190) +
+        '<circle class="motorbody" cx="95" cy="95" r="62"/>' +
+        '<g class="rotor ' + (on ? 'spin-fwd' : '') + '" style="transform-origin:95px 95px">' +
+        '<circle class="rotorring" cx="95" cy="95" r="44"/>' +
+        '<path class="rotorbar" d="M95,55 v80 M55,95 h80"/></g>' +
+        '<text class="motortxt" x="95" y="90">1 ~</text>' +
+        '<text class="motortxt" x="95" y="116">M</text>' +
+        label(190, 190, on ? 'forog' : 'áll')
       );
     }
   };

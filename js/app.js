@@ -130,8 +130,13 @@
     return S.sim;
   }
 
+  /* Barmi lehet betaplalas, ami a definiciojaban supply-nak jeloli magat
+     (egy- es haromfazisu halozat egyarant). */
+  function isSupply(p) {
+    return !!EE.PARTS[p.type].supply;
+  }
   function powered() {
-    return S.board.parts.some(function (p) { return p.type === 'feed' && p.st.on; });
+    return S.board.parts.some(function (p) { return isSupply(p) && p.st.on; });
   }
 
   /* ============ rajzolas =========================================== */
@@ -659,7 +664,7 @@
 
   $('bPower').onclick = function () {
     var on = powered();
-    S.board.parts.forEach(function (p) { if (p.type === 'feed') p.st.on = !on; });
+    S.board.parts.forEach(function (p) { if (isSupply(p)) p.st.on = !on; });
     paint();
   };
 
@@ -679,13 +684,12 @@
       return { id: 'w' + S.wid++, a: s[0], b: s[1], color: s[2], m: null };
     });
     S.board.parts.forEach(function (p) {
-      if (p.type === 'feed') p.st.on = true;
-      if (p.type === 'mprot') p.st.on = true;
+      if (isSupply(p) || p.type === 'mprot' || p.type === 'mainsw') p.st.on = true;
       if (p.st && p.st.tripped) p.st.tripped = false;
     });
     save();
     setMode('run');
-    toast(S.board.parts.some(function (p) { return p.type === 'motor'; })
+    toast(S.board.parts.some(function (p) { return p.type === 'motor' || p.type === 'motor1'; })
       ? 'Kész, üzem alatt. Tartsd nyomva az indító nyomógombot - a motor elindul.'
       : 'Kész, üzem alatt. Nyomd meg a nyomógombot vagy kapcsold a kapcsolót.');
   };

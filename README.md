@@ -14,6 +14,8 @@ Négy feladat van benne, az eredeti vizsgarajzok alapján:
 | **B** | Épületvillamossági szerelés | Lépcsőházi automata két nyomógombról, keresztkapcsolás három helyről, dugalj |
 | **C** | Motorindítás frekvenciaváltóval | Öntartás, két leállító és két indító nyomógomb, üzemjelzés |
 | **D** | Irányváltós motorvezérlés | Két mágneskapcsoló, fáziscsere, kölcsönös reteszelés |
+| **E** | Egyfázisú motorindítás | Mágneskapcsoló, öntartás, motorvédő, indító és leállító gomb, üzemjelzés |
+| **F** | Háromfázisú mérőhely | Főbiztosító, közvetlen mérésű fogyasztásmérő, főkapcsoló, 4 pólusú Fi-relé, fázisonként egy áramkör |
 
 ## Használat
 
@@ -49,7 +51,10 @@ Telefonon: csippentés a nagyításhoz, egy ujj a mozgatáshoz.
   és a **kölcsönös reteszelés** úgy viselkedik, mint a valóságban.
 - A motor forgásiránya a rá jutó **fázissorrendből** jön - a K-2 fáziscseréje
   tényleg visszafelé forgatja.
-- A lépcsőházi automata valós időben jár le (7 s).
+- A lépcsőházi automata valós időben jár le (7 s). Ha a 3-as kapcson tartósan
+  feszültség van, folyamatosan újraindul - a készülék ezt ∞ jellel jelzi.
+- A fogyasztásmérő fázis- és nulla-LED-jei valósak: abból látszik, jól van-e
+  bekötve. A kWh-számláló nullán áll, mert a szimuláció energiát nem mér.
 
 ## Fejlesztés
 
